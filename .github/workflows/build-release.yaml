@@ -1643,7 +1643,7 @@ jobs:
                       openVideo(c.url);
                   } else if (c.query != null) {
                       if (c.play) resolveAndPlay(c.query, cold);
-                      else loadTv(SEARCH_URL_FMT + encode(c.query));
+                      else loadSearch(c.query);
                   } else if (cold) {
                       web.loadUrl(START_URL);
                   }
@@ -1652,6 +1652,18 @@ jobs:
               private void loadTv(String url) {
                   offlineShown = false;
                   web.loadUrl(url);
+              }
+
+              /**
+               * Opens the search results. A URL that differs only after "#" does not reload the page, and after a video
+               * has been played YouTube TV does not follow it. The changing ?ttq= value forces a fresh page load.
+               */
+              private void loadSearch(String q) {
+                  pendingPlay = null;          // an older "play" request must not take over the search page
+                  tvReady = false;
+                  String url = SEARCH_URL_FMT.replace("#", "?ttq=" + System.currentTimeMillis() + "#") + encode(q);
+                  dbg("SEARCH page " + url);
+                  loadTv(url);
               }
 
               private static String encode(String q) {
@@ -1930,7 +1942,7 @@ jobs:
                           } else {
                               // nothing found to play: fall back to the search results page so the person still sees something
                               Toast.makeText(MainActivity.this, "No video found for: " + query, Toast.LENGTH_LONG).show();
-                              loadTv(SEARCH_URL_FMT + encode(query));
+                              loadSearch(query);
                           }
                       });
                   }, "tt-search").start();
@@ -2543,7 +2555,7 @@ jobs:
                 The frosted look is painted with a tint + soft gradient only. */
           ytlr-player-actions-container .clJQEe,
           ytlr-player-actions-container .CASnIc > div {
-            background-color: rgba(70, 70, 70, 0.55) !important;
+            background-color: rgba(70, 70, 70, 0.40) !important;
             background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)) !important;
             box-shadow: inset 0 0.8px 0 rgba(255, 255, 255, 0.1) !important;
           }
