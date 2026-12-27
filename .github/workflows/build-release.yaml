@@ -2330,35 +2330,6 @@ jobs:
               }, 250);
             };
           })();
-          /* ---- 6) Frosted glass behind the player button groups ----
-             backdrop-filter must NOT be set on YouTube's own containers (it broke remote navigation). Instead an empty,
-             absolutely positioned layer carries the blur. It takes no space, takes no input and is painted behind. */
-          (function () {
-            var SEL = 'ytlr-player-actions-container .clJQEe, ytlr-player-actions-container .CASnIc > div';
-            function put(s, k, v) { if (s[k] !== v) s[k] = v; }
-            function sync() {
-              try {
-                var els = document.querySelectorAll(SEL);
-                for (var i = 0; i < els.length; i++) {
-                  var el = els[i], g = el.__ttGlass;
-                  if (!g || g.parentNode !== el) {
-                    g = el.__ttGlass = document.createElement('div');
-                    g.setAttribute('aria-hidden', 'true');
-                    g.style.cssText = 'position:absolute;z-index:-1;pointer-events:none;margin:0;padding:0;'
-                      + '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);';
-                    el.appendChild(g);
-                  }
-                  var cs = getComputedStyle(el), own = cs.position !== 'static' || cs.transform !== 'none';
-                  put(g.style, 'left', (own ? 0 : el.offsetLeft) + 'px');
-                  put(g.style, 'top', (own ? 0 : el.offsetTop) + 'px');
-                  put(g.style, 'width', (own ? el.clientWidth : el.offsetWidth) + 'px');
-                  put(g.style, 'height', (own ? el.clientHeight : el.offsetHeight) + 'px');
-                  put(g.style, 'borderRadius', cs.borderRadius);
-                }
-              } catch (e) {}
-            }
-            setInterval(sync, 300);
-          })();
           EOF_FIX
 
           cat > $P/app/src/main/assets/privacy.js <<'EOF_PRIV'
@@ -2568,10 +2539,12 @@ jobs:
 
           /* 2) Like / Dislike / Comments / Save  and  CC / Settings groups -> liquid glass
                 (same look as Play / Previous / Next: 10% white + thin inset highlight)
-                The blur itself is added by fix.js (section 6), not by this rule. */
+                No live blur (backdrop-filter): on the TV it made these controls refresh under the remote.
+                The frosted look is painted with a tint + soft gradient only. */
           ytlr-player-actions-container .clJQEe,
           ytlr-player-actions-container .CASnIc > div {
-            background-color: rgba(255, 255, 255, 0.1) !important;
+            background-color: rgba(70, 70, 70, 0.55) !important;
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)) !important;
             box-shadow: inset 0 0.8px 0 rgba(255, 255, 255, 0.1) !important;
           }
 
